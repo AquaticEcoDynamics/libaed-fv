@@ -969,7 +969,7 @@ CONTAINS
                IF ( dmap(v) == 0 ) CYCLE
                ! IF (dmap(v) == phreat_col ) &
                ! print*, " XXX setting phreat_col ", phreat_var
-               If ( vsheet(v) ) THEN
+               If ( dsheet(v) ) THEN
                   cc_diag(dvar(v), benth_map(t)) = extract_double(values(dmap(v)))
                   ! In case it was set to be the top
                   cc_diag(dvar(v), surf_map(t)) = cc_diag(dvar(v), benth_map(t))
