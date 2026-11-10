@@ -162,6 +162,7 @@ MODULE fv_aed
    LOGICAL  :: link_water_density = .FALSE.
 
    LOGICAL  :: link_host_time = .TRUE.
+   LOGICAL  :: link_cell_vel = .FALSE.   ! pass the host cell velocity to AED ('cell_vel', e.g. for k600)
 
    AED_REAL :: wave_factor =  1.0
    LOGICAL  :: depress_clutch = .FALSE.
@@ -267,7 +268,7 @@ SUBROUTINE init_aed_models(namlst, dname, nwq_var, nben_var, ndiag_var,        &
                       link_wave_stress, wave_factor, display_minmax,           &
                       display_cellid, depress_clutch,                          &
                       nir_frac,par_frac,uva_frac,uvb_frac, longitude, latlat,  &
-                      link_host_time, startday
+                      link_host_time, startday, link_cell_vel
 !
 !-------------------------------------------------------------------------------
 !BEGIN
@@ -297,6 +298,7 @@ SUBROUTINE init_aed_models(namlst, dname, nwq_var, nben_var, ndiag_var,        &
    print *,'        link_particle_bgc  :  ',do_particle_bgc,' (under development)'
    print *,'        link_water_density :  ',link_water_density,' (not implemented)'
    print *,'        link_host_time     :  ',link_host_time
+   print *,'        link_cell_vel      :  ',link_cell_vel
    !# Own clock when the host time cannot be used (non-patched TFV): startday in Julian seconds
    !# (as day_of_year expects), advanced by dt every call of do_aed_models
    IF ( .NOT. link_host_time ) THEN
@@ -315,6 +317,7 @@ SUBROUTINE init_aed_models(namlst, dname, nwq_var, nben_var, ndiag_var,        &
    cpl%mobility_off = mobility_off
    cpl%bioshade_feedback = bioshade_feedback
    cpl%link_rain_loss = link_rain_loss
+   cpl%have_cell_vel = link_cell_vel     ! modules locate 'cell_vel' only when the host provides it
    cpl%link_solar_shade = link_solar_shade
    cpl%link_bottom_drag = link_bottom_drag
    cpl%link_water_clarity = link_water_clarity
