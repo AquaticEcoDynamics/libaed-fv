@@ -34,6 +34,10 @@ INCLUDES+=-I/opt/intel/include
 DEBUG_FFLAGS=-g -traceback -O3
 OMPFLAG=-qopenmp
 OPT_FFLAGS=-O3 ${OMPFLAG}
+# libaed-dev built with OpenMP (CANDI candi_threads): link the OpenMP runtime
+ifeq ($(WITH_OMP),true)
+  LDFLAGS+=${OMPFLAG}
+endif
 FFLAGS=-g -fpp -warn all -module ${moddir} -static-intel -mp1 -warn nounused $(DEFINES)
 ifeq ($(WITH_CHECKS),true)
   FFLAGS+=-check all -check noarg_temp_created
