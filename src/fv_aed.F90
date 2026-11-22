@@ -761,6 +761,7 @@ SUBROUTINE set_env_aed_models(dt_,              &
       aed_env(col)%dz           => h(top:bot)
       aed_env(col)%height       => h(top:bot)
       aed_env(col)%area         => area(top:bot)
+      aed_env(col)%col_area     => area(bot)     !# column (cell) area: every layer of a TFV column has it
     ! aed_env(col)%depth        => depth(top:bot)
       aed_env(col)%extc         => extc(top:bot)
       aed_env(col)%tss          => tss(top:bot)
@@ -1458,6 +1459,7 @@ SUBROUTINE api_calc_zone_areas(theZones, n_zones, areas, heights, wlev)
       aedZones(zon)%z_env%z_vel = zero_
 
       aedZones(zon)%z_env%z_area = zero_
+      aedZones(zon)%z_env%z_col_area = zero_
       aedZones(zon)%z_env%z_height = zero_
       aedZones(zon)%z_env%z_extc   = zero_
       aedZones(zon)%z_env%z_wind = zero_
@@ -1486,6 +1488,7 @@ SUBROUTINE api_calc_zone_areas(theZones, n_zones, areas, heights, wlev)
 
       ! cumulate column into relevant zone vars
       aedZones(zon)%z_env%z_area      = aedZones(zon)%z_env%z_area + area(col)
+      aedZones(zon)%z_env%z_col_area  = aedZones(zon)%z_env%z_col_area + area(col)   ! zone plan area (sum of its columns)
 
       aedZones(zon)%z_env%z_temp      = aedZones(zon)%z_env%z_temp + temp(col)
       aedZones(zon)%z_env%z_salt      = aedZones(zon)%z_env%z_salt + salt(col)
@@ -1549,6 +1552,7 @@ SUBROUTINE api_calc_zone_areas(theZones, n_zones, areas, heights, wlev)
      !print *,"zoneidx ",zon," zone ",zone(zon)," count ",zone_count(zon)
       IF (zone_count(zon) == 0) THEN
          aedZones(zon)%z_env%z_area     = zero_
+         aedZones(zon)%z_env%z_col_area = zero_
          aedZones(zon)%z_env%z_temp     = zero_
          aedZones(zon)%z_env%z_salt     = zero_
          aedZones(zon)%z_env%z_rho      = zero_
