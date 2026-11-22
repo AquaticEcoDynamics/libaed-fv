@@ -1132,26 +1132,44 @@ CONTAINS
    !
    !----------------------------------------------------------------------------
    !BEGIN
+      !# nearest_depth is the water LEVEL of the nearest wet column: bed + the sum of its layer
+      !# thicknesses (top to bottom; one layer in 2D). A chain that ends in a dry column (sink
+      !# or outlet) reports no wet column: nearest_active = 0, nearest_depth = 0 (the API then
+      !# drops nothing, as it skips na < 1; modules must test nearest_active >= 1).
       IF ( ALLOCATED(route_table) ) THEN
          DO col=1, n_cols
             IF (active(col) .AND. h(benth_map(col))>=min_water_depth) THEN
                nearest_active(col) = col
-               nearest_depth(col) = h(benth_map(col)) + bathy(col)
+               nearest_depth(col) = col_level(col)
             ELSE
                k = route_table(col)
                DO WHILE ( .NOT. active(k) .OR. h(benth_map(k))<min_water_depth)
                   IF ( k == route_table(k) ) EXIT
                   k = route_table(k)
                ENDDO
-               nearest_active(col) = k
-               nearest_depth(col) = h(benth_map(k)) + bathy(k)
-               ! this needs fixing to sum over top:bot, as h is layer thicknesses, not references to datum
+               IF ( active(k) .AND. h(benth_map(k))>=min_water_depth ) THEN
+                  nearest_active(col) = k
+                  nearest_depth(col) = col_level(k)
+               ELSE
+                  nearest_active(col) = 0.
+                  nearest_depth(col) = 0.
+               ENDIF
             ENDIF
          ENDDO
       ELSE
          nearest_active = 0.
       ENDIF
    END SUBROUTINE fill_nearest
+   !++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+   !############################################################################
+   AED_REAL FUNCTION col_level(c)
+   !----------------------------------------------------------------------------
+   ! Water level of column c: bed + all its layer thicknesses (surf_map..benth_map)
+   !----------------------------------------------------------------------------
+      INTEGER,INTENT(in) :: c
+      col_level = bathy(c) + SUM(h(MIN(surf_map(c),benth_map(c)):MAX(surf_map(c),benth_map(c))))
+   END FUNCTION col_level
    !++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 END SUBROUTINE do_aed_models
